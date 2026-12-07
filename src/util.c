@@ -300,3 +300,21 @@ float fqmedian(float * ra, int64_t n)
     return n & 1 ? ra[n / 2] : (ra[n / 2 - 1] + ra[n / 2]) / 2.0;
   }
 }
+
+#if defined(_MSC_VER)
+/* MSVC has no rand_r(). This is the glibc algorithm: a 31-bit result
+ * (0 to SEP_RAND_MAX) derived solely from *seed, so results are repeatable. */
+int sep_rand_r(unsigned int * seed) {
+  unsigned int next = *seed;
+  int result;
+
+  next = next * 1103515245u + 12345u;
+  result = (int)((next / 65536u) % 2048u);
+  next = next * 1103515245u + 12345u;
+  result = (result << 10) ^ (int)((next / 65536u) % 1024u);
+  next = next * 1103515245u + 12345u;
+  result = (result << 10) ^ (int)((next / 65536u) % 1024u);
+  *seed = next;
+  return result;
+}
+#endif

@@ -363,7 +363,7 @@ int gatherup(objliststruct * objlistin, objliststruct * objlistout) {
         }
       }
       if (p[nobj - 1] > 1.0e-31) {
-        drand = p[nobj - 1] * rand_r(&randseed) / (float)RAND_MAX;
+        drand = p[nobj - 1] * rand_r(&randseed) / (float)SEP_RAND_MAX;
         for (i = 1; i < nobj && p[i] < drand; i++)
           ;
         if (i == nobj) {

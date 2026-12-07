@@ -1013,3 +1013,27 @@ def test_long_error_msg():
 
     # restore
     sep.set_extract_pixstack(old)
+
+
+def test_extract_repeatable_with_deblending():
+    """
+    Repeated calls to extract on the same image must give identical catalogs.
+
+    Deblending draws pseudo-random numbers, which are reseeded at the start of
+    every call.
+    """
+    rng = np.random.default_rng(3)
+    size = 200
+    yy, xx = np.mgrid[:size, :size]
+    data = rng.normal(100.0, 5.0, (size, size))
+    for cy, cx in rng.uniform(10, size - 10, (40, 2)):
+        data += 400 * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / 4.0)
+        data += 280 * np.exp(-((yy - cy - 2.5) ** 2 + (xx - cx - 1.5) ** 2) / 4.0)
+    data = np.ascontiguousarray(data, dtype=np.float32)
+
+    bkg = sep.Background(data)
+    subtracted = data - bkg.back()
+    catalogs = [sep.extract(subtracted, 3.0, err=bkg.globalrms) for _ in range(5)]
+
+    for catalog in catalogs[1:]:
+        assert_equal(np.sort(catalog["flux"]), np.sort(catalogs[0]["flux"]))
