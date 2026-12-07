@@ -99,6 +99,9 @@ int get_array_subtractor(int dtype, array_writer * f, int64_t * size);
 #if defined(_MSC_VER)
 #define _Thread_local __declspec(thread)
 #define _Atomic  // this isn't great, but we only use atomic for global settings
-#define rand_r(SEED) \
-  rand()  // MSVC doesn't provide rand_r, but makes rand safe for re-entrancy
+int sep_rand_r(unsigned int * seed);
+#define rand_r(SEED) sep_rand_r(SEED)
+#define SEP_RAND_MAX 0x7fffffff
+#else
+#define SEP_RAND_MAX RAND_MAX
 #endif
